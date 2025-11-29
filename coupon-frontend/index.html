@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Coupon Code Picker & Uploader</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #f7921ed3, #fff3e0);
+      margin: 0;
+      padding: 40px 20px;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 28%;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.781);
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      text-align: center;
+    }
+
+    h2 {
+       margin-bottom: 20px;
+       font-size: 22px;
+       color: #333;
+    }
+
+    h3 {
+      margin-top: 20px;
+      color: #00796b;
+    }
+
+    label {
+      font-weight: 600;
+      margin: 10px 0 5px;
+      display: block;
+      color: #333;
+    }
+
+    select,
+    input[type="date"],
+    input[type="file"] {
+      width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+  padding: 12px;
+  background-color: #a78928;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+  transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background-color:  #e2d407;
+    }
+
+    #uploadStatus {
+      margin-top: 15px;
+      font-weight: 600;
+      color: #c62828;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      padding: 20px;
+      background: #fff8e1;
+      border-radius: 10px;
+      box-shadow: 0 0 10px gold;
+      transition: all 0.3s ease-in-out;
+    }
+
+    hr {
+      margin: 40px 0;
+      border: none;
+      border-top: 2px dashed #ddd;
+    }
+    .branding {
+      position: absolute;
+      bottom: -70px;
+      right: 15px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    .logo {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+    }
+
+    .logo img {
+      height: 80px;
+      width: auto;
+     opacity: 0.6;
+    }
+    .bitvoice-watermark {
+  position: fixed;
+  bottom: 20px;
+  right: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  color: #222222; /* 🔵 Dark gray for better visibility */
+  font-weight: 600;
+  font-family: 'Segoe UI', sans-serif;
+  user-select: none;
+  pointer-events: none;
+}
+label {
+  display: block;
+  text-align: left;
+  margin-top: 10px;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+
+
+</style>
+</head>
+<body>
+  <div class="logo">
+      <img src="images.png" alt="data logo" /> <!-- Replace with actual path -->
+    </div>
+
+  <div class="container">
+    
+    <h2>🎯 Spin for a Random Coupon</h2>
+
+    <label for="dealerCode">Dealer Code:</label>
+    <select id="dealerCode">
+  <option value="">-- Select Dealer --</option>
+</select>
+
+    <label>Start Date:</label>
+    <input type="date" id="startDate">
+
+    <label>End Date:</label>
+    <input type="date" id="endDate">
+
+    <button onclick="getRandomCoupon()">🎁 Spin & Get Coupon </button>
+
+   <h3 id="result" style="display: none;"></h3>
+  
+    <!-- Upload File Box -->
+    
+    
+<!-- 
+    <h2>📁 Upload Coupon File (Excel or CSV)</h2>
+
+    <input type="file" id="couponFile" accept=".csv,.xlsx" />
+    <button onclick="uploadCouponFile()">📤 Upload File</button>
+
+    <p id="uploadStatus"></p> -->
+  </div>
+ 
+  <footer class="bitvoice-watermark">Powered by Bitvoice</footer>
+
+  <script>
+    let currentCode = null;
+
+    async function getRandomCoupon() {
+      const dealerCode = document.getElementById("dealerCode").value;
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+
+      if (!dealerCode || !start || !end) {
+        alert("Please select all fields.");
+        return;
+      }
+
+      const resultEl = document.getElementById("result");
+      resultEl.style.display = "block";
+
+      resultEl.innerHTML = "🎰 Spinning...";
+
+      // Lucky draw effect
+      const fakeCodes = ["ABC123", "XYZ456", "WIN789", "COUPON22", "HELLO99", "KLM333"];
+      let spinIndex = 0;
+
+      const spinner = setInterval(() => {
+        resultEl.innerHTML = `🎲 Lucky Code: <strong>${fakeCodes[spinIndex % fakeCodes.length]}</strong>`;
+        spinIndex++;
+      }, 150);
+
+      try {
+        const res = await fetch("http://localhost:5000/api/random-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dealerCode, startDate: start, endDate: end })
+        });
+
+        const data = await res.json();
+
+          setTimeout(() => {
+          clearInterval(spinner);
+
+          if (data.code) {
+            currentCode = data.code;
+            resultEl.innerHTML = `🎉 <strong>Winner Code: ${currentCode}</strong>`;
+          } else {
+            currentCode = null;
+            resultEl.innerHTML = "⚠️ No available codes.";
+          }
+        }, 2000); // 2 seconds spin
+      } catch (err) {
+        clearInterval(spinner);
+        console.error("Error:", err);
+        resultEl.innerHTML = "❌ Failed to fetch code.";
+      }
+    }
+
+    async function uploadCouponFile() {
+      const fileInput = document.getElementById("couponFile");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("Please select a file to upload.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("http://localhost:5000/api/upload-codes", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await res.json();
+        document.getElementById("uploadStatus").innerText = data.message;
+      } catch (err) {
+        console.error("Upload failed:", err);
+        document.getElementById("uploadStatus").innerText = "❌ Upload failed.";
+      }
+    }
+
+
+
+     async function loadDealerList() {
+      try {
+      const res = await fetch("http://localhost:5000/api/dealers");
+      const dealers = await res.json();
+
+      const select = document.getElementById("dealerCode");
+
+      const allOption = document.createElement("option");
+      allOption.value = "ALL";
+      allOption.textContent = "All Dealers";
+      select.appendChild(allOption);
+
+      dealers.forEach(dealer => {
+        const option = document.createElement("option");
+        option.value = dealer;
+        option.textContent = dealer;
+        select.appendChild(option);
+      });
+
+    } catch (err) {
+      console.error("Failed to load dealers:", err);
+    }
+  }
+
+  window.onload = loadDealerList;
+  </script>
+
+</body>
+</html>
