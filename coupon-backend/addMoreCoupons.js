@@ -31,6 +31,13 @@ const moreCoupons = [
     used: true,
     usedAt: new Date("2025-07-25T08:00:00Z")
   },
+    {
+    code: "NEW223",
+    dealerCode: "DEALER1",
+    uploadedAt: new Date("2025-07-24T10:00:00Z"),
+    used: true,
+    usedAt: new Date("2025-07-25T08:00:00Z")
+  },
   {
     code: "NEW333",
     dealerCode: "DEALER2",
