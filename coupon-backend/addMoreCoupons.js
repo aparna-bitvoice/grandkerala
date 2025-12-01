@@ -20,7 +20,7 @@ const Code = mongoose.model('Code', codeSchema, 'coupons');
 const moreCoupons = [
   {
     code: "NEW111",
-    dealerCode: "DEALER1",
+    dealerCode: "DEALER2",
     uploadedAt: new Date("2025-07-23T09:30:00Z"),
     used: false
   },
